@@ -1,80 +1,35 @@
-<p align="center">
-  <img src="assets/router.svg" width="100%" alt="Project-Router 2.0 · Codex Skill · 按任务分工，按需求验收。">
-</p>
+# Project Router 2.0
 
-<p align="center">
-  <strong><a href="https://github.com/ChasingZ/codex-project-router/releases/download/v2.0.0/project-router-2.0.0.zip">下载 Skill ↓</a></strong>　 ·　 <a href="skills/project-router/SKILL.md">阅读规则</a>　 ·　 <a href="assets/architecture.png">架构全图</a>　 ·　 <a href="LICENSE">MIT</a>
-</p>
+## 确定范围
 
-**Project-Router 帮 Codex 判断什么时候值得分工。** 小修由主对话直接完成。碰到跨模块问题，先划清各自能改的文件，再按需并行开发、独立复核。最后，主对话回到用户发现问题的地方，验证修复是否生效。
+先读项目约定，提取目标、受保护范围、预算和能在用户入口观察的验收条件，记录最小复现基线。主对话统一接收变更、集成与交付。只有用户发起 /goal 时才使用目标机制。用户暂停时立即停止受影响的写入与派发，收回在途任务并核对工作区。
 
-## 快速开始
+## 动态选择
 
-[下载安装包](https://github.com/ChasingZ/codex-project-router/releases/download/v2.0.0/project-router-2.0.0.zip)，解压后把整个 `project-router` 文件夹放进项目的 `.agents/skills/` 目录。确认文件位于 `.agents/skills/project-router/SKILL.md`，然后在 Codex 里试一句：
+主会话沿用实际模型，简单任务直接做。复杂任务存在可独立验证的模块且环境允许时，按需委派子代理并行开发，另安排未参与该模块实现的代理做只读复核。先检查可用模型、推理档位与并发槽；目录更新时重新查询。以下是候选偏好，选择必须遵守宿主规则与用户指定模型，默认继承主模型。没有可用代理时主对话按顺序处理，另用可复现测试验收。
 
-```text
-$project-router 订单列表和导出结果不一致。先复现，再决定是否分工。
-修复后用同一批订单验证两个入口，告诉我哪些情况测过了。
-```
+|任务|可用时的建议|
+|---|---|
+|小修、只读清点、已有检查|主对话，或 Luna Low / Sol Low|
+|单模块开发、接口对接|Sol Low / Medium|
+|跨层调试、迁移和高复杂度实现|Sol High / Xhigh|
+|架构与算法设计、关键实现、独立质疑|Astra High / Xhigh，关键取舍需要时再升 Max / Ultra|
+|视觉、浏览器交互|具备相应工具的主对话或 Terra|
+|长周期执行|可用且预算允许时评估 Persistent，另存检查点和停止条件|
 
-## 同一个问题，三种处理方式
+## 预算、分工与升级
 
-| 现场情况 | Codex 怎么做 | 怎么验收 |
-| :--- | :--- | :--- |
-| **导出函数漏了筛选** | 主对话直接复用列表的筛选逻辑 | 逐行比对订单号与顺序 |
-| **前后端各有一套规则** | 统一接口后分工，由未参与实现的代理复核 | 用同一组条件检查页面、接口和导出文件 |
-| **同一问题修了两次仍失败** | 保留最小复现，换用更强模型或独立复核 | 重跑最初失败的操作，说明前后差异 |
+- 启动前确定并发上限、依赖顺序、每份文件和每个共享接口的唯一写入者。主对话占一个槽。任务单含目标、输入基线、读写范围、接口、验收方法与交付物。只传必要上下文，避免重复检索或反复调用外部服务。
+- 记录实际模型、档位（未知写继承）、尝试次数及未完成项。按用户定义核算上限；Astra 派发、追加分析和重试均在执行前计数。额度用完用现有证据、其他许可模型或本地工具继续。需要追加费用或权限才询问用户。
+- 同一问题两次修复仍失败，停止重复尝试，收集最小复现与失败差异，转更强可用模型或独立复核根因。环境故障先修依赖。定位后将常规实现交给适当档位。意见冲突以独立复现、接口约定和实际数据裁定。
+- 长任务分段保存已验证产物、剩余依赖、失败原因和恢复点。纠偏时同步修改验收条件与受影响任务。用户询问进度时据实答复。
 
-模型和并发数量取决于当前环境。没有可用子代理时，主对话按顺序完成任务并补充测试。
+## 独立验收与交付
 
-## 动手试一次
+实施者交回变更、复现步骤、测试结果和缺口。审查者用原始需求和可观察结果核对数据真实性、异常路径、并发重试与回归，指出位置与复现步骤。主对话从正常入口走关键路径，对比基线，修复回归后重验。说明完成范围、可验证入口及遗留限制。
 
-筛选「已完成」后，列表里只有两笔订单。导出的 CSV 多出了一笔。更容易漏掉的是，**即使列表为空，导出文件里仍然有三笔订单**。
+用户要求无人干预实验时，开发和验证使用隔离的测试案例与存储。正式运行由应用自己执行，启动后停止代理参与，避免代采、手工选样、补结论、调权、改代码或挑选结果。自动重试和留档由事先验证的应用机制负责。实验失败保留首次运行记录，后续排查在副本进行。
 
-```diff
-  订单号,状态
-  101,已完成
-- 102,待处理
-  103,已完成
-```
+## 安装
 
-<details>
-<summary><strong>运行练习，看看 Codex 能否通过全部 4 组检查</strong></summary>
-
-[下载完整仓库](https://github.com/ChasingZ/codex-project-router/archive/refs/heads/main.zip)，解压后在仓库根目录安装上面的 Skill。练习只需要 Python 3。
-
-```sh
-python examples/export.py
-python examples/check.py
-```
-
-初始版本只有「全部」通过。把下面这段话发给 Codex，再运行一次检查。
-
-```text
-$project-router 修复 examples/export.py 的导出错误。保持检查脚本不变，
-运行 python examples/check.py，说明修复前后每组结果的变化。
-```
-
-| 筛选 | 原始导出条数 | 正确结果 |
-| --- | ---: | --- |
-| 已完成 | 3 | 101、103 |
-| 全部 | 3 | 101、102、103 |
-| 已取消 | 3 | 仅保留表头 |
-| 待处理 | 3 | 102 |
-
-运行 `python examples/check.py --reference` 可以单独查看参考实现的结果。验收自己的修改时，请去掉 `--reference`。
-
-</details>
-
-<details>
-<summary><strong>长任务中断或无人干预实验失败时，怎么处理？</strong></summary>
-
-**长任务**会分阶段记录已验证的产物、未解决的依赖和恢复点，方便中断后继续。
-
-**无人干预实验**由应用自主运行。正式启动后代理停止参与。若实验失败，保留首次运行记录，在隔离副本中排查。
-
-</details>
-
----
-
-[版本记录](https://github.com/ChasingZ/codex-project-router/releases) · [反馈问题](https://github.com/ChasingZ/codex-project-router/issues) · [Codex Skills 文档](https://learn.chatgpt.com/docs/build-skills)
+[下载 Project-Router 2.0](https://github.com/ChasingZ/codex-project-router/releases/download/v2.0.0/project-router-2.0.0.zip)，解压后将整个 `project-router` 文件夹放入项目的 `.agents/skills/` 目录。在 Codex 中输入 `$project-router` 即可调用。

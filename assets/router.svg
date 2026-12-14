@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" width="1200" height="330">
+<title>Project-Router 2.0</title>
+<defs>
+<radialGradient id="bg" cx="82%" cy="50%" r="74%"><stop stop-color="#153f51"/><stop offset="1" stop-color="#091525"/></radialGradient>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.4" fill="#6796af" opacity=".35"/></pattern>
+<g id="point"><circle r="21" fill="currentColor" opacity=".15"/><circle r="10" fill="#0b1c30" stroke="currentColor" stroke-width="4"/><circle r="4" fill="currentColor"/></g>
+<path id="route" d="M660 165H744C820 165 794 60 882 60H948C1034 60 1012 165 1092 165H1200"/>
+</defs>
+<rect width="1200" height="330" rx="22" fill="url(#bg)"/>
+<rect x="645" width="555" height="330" rx="22" fill="url(#dots)"/>
+<g fill="none" stroke-width="4">
+<g stroke="#83bcdb" opacity=".18" stroke-width="2">
+<use href="#route" y="-22"/><use href="#route" y="-44"/>
+<use href="#route" transform="translate(0 352) scale(1 -1)"/><use href="#route" transform="translate(0 374) scale(1 -1)"/>
+</g>
+<use href="#route" stroke="#73eed4"/><use href="#route" transform="translate(0 330) scale(1 -1)" stroke="#88aaff"/>
+<path d="M660 165H1200" stroke="#ffd38b"/>
+</g>
+<use href="#point" x="730" y="165" color="#fff"/><use href="#point" x="910" y="60" color="#73eed4"/><use href="#point" x="910" y="165" color="#ffd38b"/><use href="#point" x="910" y="270" color="#88aaff"/>
+<circle cx="1102" cy="165" r="26" fill="#75efdb"/><path d="M1091 165l8 8 15-17" stroke="#0a2631" stroke-width="5" fill="none" stroke-linecap="round"/>
+<g font-family="Arial, sans-serif" font-weight="700">
+<text x="65" y="81" font-size="23" letter-spacing="4" fill="#78efda">CODEX SKILL <tspan fill="#86a7bf"> / </tspan> 2.0</text>
+<text x="60" y="192" font-size="83" letter-spacing="-3" fill="#f3f8ff">Project-Router</text>
+<text x="64" y="264" font-size="34" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-weight="500" fill="#cbdde9">按任务分工，按需求验收。</text>
+</g></svg>

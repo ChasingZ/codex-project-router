@@ -1,69 +1,80 @@
-![Project-Router 2.0](assets/banner.png)
+<p align="center">
+  <img src="assets/router.svg" width="100%" alt="Project-Router 2.0 · Codex Skill · 按任务分工，按需求验收。">
+</p>
 
-# Project Router 2.0
+<p align="center">
+  <strong><a href="https://github.com/ChasingZ/codex-project-router/releases/download/v2.0.0/project-router-2.0.0.zip">下载 Skill ↓</a></strong>　 ·　 <a href="skills/project-router/SKILL.md">阅读规则</a>　 ·　 <a href="assets/architecture.png">架构全图</a>　 ·　 <a href="LICENSE">MIT</a>
+</p>
 
-**给 Codex 一套分工和验收规则。小改动直接做，复杂任务按需拆分，最后回到用户遇到问题的地方再测一次。**
+**Project-Router 帮 Codex 判断什么时候值得分工。** 小修由主对话直接完成。碰到跨模块问题，先划清各自能改的文件，再按需并行开发、独立复核。最后，主对话回到用户发现问题的地方，验证修复是否生效。
 
-[查看 Skill 原文](skills/project-router/SKILL.md) · [查看练习代码](examples/export.py) · [安装与试用](#安装与试用)
+## 快速开始
 
-## 列表只有 2 条，为什么导出了 3 条？
+[下载安装包](https://github.com/ChasingZ/codex-project-router/releases/download/v2.0.0/project-router-2.0.0.zip)，解压后把整个 `project-router` 文件夹放进项目的 `.agents/skills/` 目录。确认文件位于 `.agents/skills/project-router/SKILL.md`，然后在 Codex 里试一句：
 
-在这个故意留有错误的 Python 示例里，用户筛选了已完成订单，CSV 里却混进一条待处理订单。试着让 Codex 修复它，再看它拿出了什么验收证据。
+```text
+$project-router 订单列表和导出结果不一致。先复现，再决定是否分工。
+修复后用同一批订单验证两个入口，告诉我哪些情况测过了。
+```
 
-| 筛选条件 | 列表条数 | 修复前导出条数 | 期望导出条数 |
-|---|---:|---:|---:|
-| 已完成 | 2 | 3 | 2 |
-| 全部 | 3 | 3 | 3 |
-| 已取消 | 0 | 3 | 0 |
+## 同一个问题，三种处理方式
 
-空结果也要保留 CSV 表头。再核对订单号与顺序，条数相同也可能导错订单。
+| 现场情况 | Codex 怎么做 | 怎么验收 |
+| :--- | :--- | :--- |
+| **导出函数漏了筛选** | 主对话直接复用列表的筛选逻辑 | 逐行比对订单号与顺序 |
+| **前后端各有一套规则** | 统一接口后分工，由未参与实现的代理复核 | 用同一组条件检查页面、接口和导出文件 |
+| **同一问题修了两次仍失败** | 保留最小复现，换用更强模型或独立复核 | 重跑最初失败的操作，说明前后差异 |
 
-## 安装与试用
+模型和并发数量取决于当前环境。没有可用子代理时，主对话按顺序完成任务并补充测试。
 
-1. 下载并解压仓库。把整个 `skills/project-router` 文件夹复制到练习项目的 `.agents/skills/` 下。已有同名 Skill 时，先核对版本，避免重复安装。详见 [Codex Skills 文档](https://learn.chatgpt.com/docs/build-skills)。
-2. 将 [export.py](examples/export.py) 放在练习项目的 `examples/` 下。用 Python 3 运行 `python examples/export.py` 查看修复前结果。
-3. 在练习项目中打开 Codex，输入下面的请求。
+## 动手试一次
 
-> $project-router 筛选已完成订单后，CSV 多出一条。请先复现，再修复 examples/export.py。说明是否需要分工，并从原命令验收，补充回归测试。
+筛选「已完成」后，列表里只有两笔订单。导出的 CSV 多出了一笔。更容易漏掉的是，**即使列表为空，导出文件里仍然有三笔订单**。
 
-### 怎样确认修好了？
+```diff
+  订单号,状态
+  101,已完成
+- 102,待处理
+  103,已完成
+```
 
-在仓库根目录运行下列命令。练习只依赖 Python 3 标准库。首次运行检查时，故障版有 3 项失败，这是预期结果。
+<details>
+<summary><strong>运行练习，看看 Codex 能否通过全部 4 组检查</strong></summary>
+
+[下载完整仓库](https://github.com/ChasingZ/codex-project-router/archive/refs/heads/main.zip)，解压后在仓库根目录安装上面的 Skill。练习只需要 Python 3。
 
 ```sh
+python examples/export.py
 python examples/check.py
-python examples/check.py --reference
 ```
 
-第一条检查你的实际代码，第二条单独演示参考逻辑。修复后请重新运行第一条，确认已完成、全部、已取消、待处理四组都通过。检查会比较完整的 CSV 行与页面列表，包括订单号、状态、顺序和表头。
+初始版本只有「全部」通过。把下面这段话发给 Codex，再运行一次检查。
 
-## 它何时会分工？
-
-```mermaid
-flowchart TD
-  A[复现问题并明确验收条件] --> B{任务适合拆分吗}
-  B -->|小改动| C[主对话处理]
-  B -->|模块独立且允许委派| D[明确接口和各自可改的文件]
-  D --> E[分工实现与独立复核]
-  B -->|无法委派| F[顺序实现并补充测试]
-  C --> G[主对话从原入口验收]
-  E --> G
-  F --> G
-  G -->|通过| H[交付结果与证据]
-  G -->|未通过| I[按失败差异定位原因]
-  I -->|首次失败| F
-  I -->|连续两次失败| J[换用更强模型或独立复核]
-  J --> B
+```text
+$project-router 修复 examples/export.py 的导出错误。保持检查脚本不变，
+运行 python examples/check.py，说明修复前后每组结果的变化。
 ```
 
-这个单文件练习适合主对话直接完成。换成筛选界面、导出接口和后台任务各自维护条件的项目，就值得先统一筛选规则，再按模块分工。
+| 筛选 | 原始导出条数 | 正确结果 |
+| --- | ---: | --- |
+| 已完成 | 3 | 101、103 |
+| 全部 | 3 | 101、102、103 |
+| 已取消 | 3 | 仅保留表头 |
+| 待处理 | 3 | 102 |
 
-模型和推理档位取决于当前环境与用户设置。Skill 中的模型名是选择建议。长任务会记录阶段成果与恢复点。用户指定无人干预实验时，正式运行交给应用，代理在隔离副本中排查失败。
+运行 `python examples/check.py --reference` 可以单独查看参考实现的结果。验收自己的修改时，请去掉 `--reference`。
 
-## 协作示例
+</details>
 
-> $project-router 订单列表、后台导出和定时任务使用了不同的筛选规则。请先复现差异，再约定接口。允许按模块分工，安排独立复核，最后用同一批订单验证三个入口。
+<details>
+<summary><strong>长任务中断或无人干预实验失败时，怎么处理？</strong></summary>
 
-没有可用子代理时，由主对话依次完成，并说明实际执行的检查。涉及界面时，记录实际操作和结果。
+**长任务**会分阶段记录已验证的产物、未解决的依赖和恢复点，方便中断后继续。
 
-[查看完整架构海报](assets/architecture.png) · [MIT 许可证](LICENSE)
+**无人干预实验**由应用自主运行。正式启动后代理停止参与。若实验失败，保留首次运行记录，在隔离副本中排查。
+
+</details>
+
+---
+
+[版本记录](https://github.com/ChasingZ/codex-project-router/releases) · [反馈问题](https://github.com/ChasingZ/codex-project-router/issues) · [Codex Skills 文档](https://learn.chatgpt.com/docs/build-skills)
